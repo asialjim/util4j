@@ -83,11 +83,15 @@ public abstract class JacksonUtil<M extends ObjectMapper, B extends MapperBuilde
     /**
      * 默认时区。
      *
-     * <p>东八区。工具库本身不预设业务时区，这个常量只用于
-     * {@link #instance(MapperBuilder)} 这个便利重载，需要别的时区走
-     * {@link #instance(MapperBuilder, ZoneId)}。
+     * <p><b>跟随运行环境</b>，取自 {@link ZoneId#systemDefault()}——工具库不替使用方
+     * 决定业务时区。这个常量只用于 {@link #instance(MapperBuilder)} 这类便利重载，
+     * 需要指定时区走 {@link #instance(MapperBuilder, ZoneId)}。
+     *
+     * <p>注意 {@code ZoneId.systemDefault()} 读的是 JVM 时区，而 JVM 时区默认取自
+     * 操作系统。容器镜像通常默认 UTC，需要东八区请在部署时设 {@code TZ} 环境变量或
+     * {@code -Duser.timezone=Asia/Shanghai}。
      */
-    public static final ZoneId DEFAULT_ZONE = ZoneId.of("Asia/Shanghai");
+    public static final ZoneId DEFAULT_ZONE = ZoneId.systemDefault();
 
     /**
      * 日期时间格式。
@@ -157,6 +161,19 @@ public abstract class JacksonUtil<M extends ObjectMapper, B extends MapperBuilde
      */
     public static JacksonUtil<JsonMapper, JsonMapper.Builder> defaultInstance() {
         return instance(JsonMapper.builder());
+    }
+
+    /**
+     * 把统一配置应用到构建器上，时区用 {@link #DEFAULT_ZONE}。
+     *
+     * @param builder 构建器，{@code null} 时新建一个 {@code JsonMapper} 的
+     * @param <M>     mapper 类型
+     * @param <B>     builder 类型
+     * @return 同一个构建器
+     */
+    public static <M extends ObjectMapper, B extends MapperBuilder<M, B>> MapperBuilder<M, B> init(
+            MapperBuilder<M, B> builder) {
+        return init(builder, DEFAULT_ZONE);
     }
 
     /**

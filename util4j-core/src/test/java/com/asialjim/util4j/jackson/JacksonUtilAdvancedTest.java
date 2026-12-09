@@ -198,7 +198,7 @@ class JacksonUtilAdvancedTest {
         assertEquals("yyyy-MM-dd HH:mm:ss", JacksonUtil.DATE_TIME_PATTERN);
         assertEquals("yyyy-MM-dd", JacksonUtil.DATE_PATTERN);
         assertEquals("HH:mm:ss", JacksonUtil.TIME_PATTERN);
-        assertEquals(ZoneId.of("Asia/Shanghai"), JacksonUtil.DEFAULT_ZONE);
+        assertEquals(ZoneId.systemDefault(), JacksonUtil.DEFAULT_ZONE);
     }
 
     /**
